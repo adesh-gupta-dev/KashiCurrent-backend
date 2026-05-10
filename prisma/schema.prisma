@@ -1,0 +1,225 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  HOMEOWNER
+  ELECTRICIAN
+  ADMIN
+}
+
+enum AppointmentStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum NotificationType {
+  SYSTEM
+  APPOINTMENT
+  REVIEW
+  ACCOUNT
+  COMPLAINT
+}
+
+enum AvailabilityDay {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  fullName     String        @map("full_name")
+  email        String        @unique
+  phoneNumber  String        @unique @map("phone_number")
+  password     String
+  address      String?
+  latitude     Decimal?      @db.Decimal(10, 7)
+  longitude    Decimal?      @db.Decimal(10, 7)
+  isVerified   Boolean       @default(false) @map("is_verified")
+  isBlocked    Boolean       @default(false) @map("is_blocked")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  appointments Appointment[]
+  reviews      Review[]
+  notifications Notification[]
+  complaintsFiled Complaint[] @relation("ComplaintsByUser")
+  complaintsAgainst Complaint[] @relation("ComplaintsAgainstUser")
+
+  @@map("users")
+}
+
+model Electrician {
+  id                String             @id @default(uuid()) @db.Uuid
+  fullName          String             @map("full_name")
+  email             String             @unique
+  phoneNumber       String             @unique @map("phone_number")
+  password          String
+  experienceYears   Int                @map("experience_years")
+  serviceArea       String?            @map("service_area")
+  latitude          Decimal?           @db.Decimal(10, 7)
+  longitude         Decimal?           @db.Decimal(10, 7)
+  skills            String[]
+  rating            Decimal            @default(2.5) @db.Decimal(2, 1)
+  isVerified        Boolean            @default(false) @map("is_verified")
+  isBlocked         Boolean            @default(false) @map("is_blocked")
+  profileImage      String?            @map("profile_image")
+  bio               String?
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  appointments      Appointment[]
+  reviews           Review[]
+  notifications     Notification[]
+  availabilitySlots AvailabilitySlot[]
+  complaintsFiled   Complaint[]        @relation("ComplaintsByElectrician")
+  complaintsAgainst Complaint[]        @relation("ComplaintsAgainstElectrician")
+
+  @@map("electricians")
+}
+
+model Appointment {
+  id                 String            @id @default(uuid()) @db.Uuid
+  userId             String            @map("user_id") @db.Uuid
+  electricianId      String            @map("electrician_id") @db.Uuid
+  appointmentDate    DateTime          @map("appointment_date") @db.Date
+  appointmentTime    String            @map("appointment_time")
+  serviceType        String            @map("service_type")
+  issueDescription   String            @map("issue_description")
+  appointmentAddress String            @map("appointment_address")
+  status             AppointmentStatus @default(PENDING)
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  electrician        Electrician       @relation(fields: [electricianId], references: [id], onDelete: Cascade)
+  review             Review?
+
+  @@index([userId, appointmentDate])
+  @@index([electricianId, appointmentDate, appointmentTime])
+  @@map("appointments")
+}
+
+model Review {
+  id             String      @id @default(uuid()) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  electricianId  String      @map("electrician_id") @db.Uuid
+  appointmentId  String      @unique @map("appointment_id") @db.Uuid
+  rating         Int
+  comment        String?
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  electrician    Electrician @relation(fields: [electricianId], references: [id], onDelete: Cascade)
+  appointment    Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([electricianId, createdAt])
+  @@map("reviews")
+}
+
+model Notification {
+  id             String           @id @default(uuid()) @db.Uuid
+  title          String
+  message        String
+  type           NotificationType @default(SYSTEM)
+  isRead         Boolean          @default(false) @map("is_read")
+  emailSent      Boolean          @default(false) @map("email_sent")
+  metadata       Json?
+  userId         String?          @map("user_id") @db.Uuid
+  electricianId  String?          @map("electrician_id") @db.Uuid
+  adminId        String?          @map("admin_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+  user           User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  electrician    Electrician?     @relation(fields: [electricianId], references: [id], onDelete: Cascade)
+  admin          Admin?           @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([electricianId, isRead])
+  @@index([adminId, isRead])
+  @@map("notifications")
+}
+
+model AvailabilitySlot {
+  id             String          @id @default(uuid()) @db.Uuid
+  electricianId  String          @map("electrician_id") @db.Uuid
+  dayOfWeek      AvailabilityDay @map("day_of_week")
+  startTime      String          @map("start_time")
+  endTime        String          @map("end_time")
+  timezone       String          @default("Asia/Kolkata")
+  isActive       Boolean         @default(true) @map("is_active")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  electrician    Electrician     @relation(fields: [electricianId], references: [id], onDelete: Cascade)
+
+  @@index([electricianId, dayOfWeek])
+  @@map("availability_slots")
+}
+
+model PasswordResetOtp {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String
+  role         Role
+  otp          String
+  expiresAt    DateTime @map("expires_at")
+  isUsed       Boolean  @default(false) @map("is_used")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([email, otp, isUsed])
+  @@map("password_reset_otps")
+}
+
+model Admin {
+  id             String         @id @default(uuid()) @db.Uuid
+  fullName       String         @map("full_name")
+  email          String         @unique
+  phoneNumber    String?        @unique @map("phone_number")
+  password       String
+  isVerified     Boolean        @default(true) @map("is_verified")
+  isBlocked      Boolean        @default(false) @map("is_blocked")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  notifications  Notification[]
+
+  @@map("admin")
+}
+
+model Complaint {
+  id                    String          @id @default(uuid()) @db.Uuid
+  filedByRole           Role            @map("filed_by_role")
+  filedByUserId         String?         @map("filed_by_user_id") @db.Uuid
+  filedByElectricianId  String?         @map("filed_by_electrician_id") @db.Uuid
+  againstRole           Role            @map("against_role")
+  againstUserId         String?         @map("against_user_id") @db.Uuid
+  againstElectricianId  String?         @map("against_electrician_id") @db.Uuid
+  subject               String
+  description           String
+  status                ComplaintStatus @default(OPEN)
+  createdAt             DateTime        @default(now()) @map("created_at")
+  updatedAt             DateTime        @updatedAt @map("updated_at")
+  filedByUser           User?           @relation("ComplaintsByUser", fields: [filedByUserId], references: [id], onDelete: SetNull)
+  filedByElectrician    Electrician?    @relation("ComplaintsByElectrician", fields: [filedByElectricianId], references: [id], onDelete: SetNull)
+  againstUser           User?           @relation("ComplaintsAgainstUser", fields: [againstUserId], references: [id], onDelete: SetNull)
+  againstElectrician    Electrician?    @relation("ComplaintsAgainstElectrician", fields: [againstElectricianId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("complaints")
+}

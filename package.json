@@ -1,0 +1,47 @@
+{
+  "name": "kashicurrent-backend",
+  "version": "1.0.0",
+  "description": "Production-ready backend for the KashiCurrent electrician appointment booking platform.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "nodemon server/index.js",
+    "start": "node server/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "prisma:migrate": "prisma migrate dev",
+    "seed": "node prisma/seed.js",
+    "db:setup": "npm run prisma:generate && npm run prisma:push && npm run seed",
+    "test": "node --import ./tests/setup-env.js --test ./tests/**/*.test.js",
+    "test:watch": "node --import ./tests/setup-env.js --test --watch ./tests/**/*.test.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "postgresql",
+    "prisma",
+    "appointments",
+    "backend"
+  ],
+  "author": "OpenAI Codex",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^6.16.3",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.5.1",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.10.1",
+    "nodemailer": "^8.0.7",
+    "prisma": "^6.16.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10",
+    "supertest": "^7.2.2"
+  }
+}

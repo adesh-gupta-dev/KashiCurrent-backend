@@ -1,0 +1,144 @@
+{
+  "title": "KashiCurrent Backend Integration Prompt",
+  "version": "1.0.0",
+  "targetAudience": "Frontend developers or AI agents integrating the KashiCurrent backend",
+  "prompt": "Build the frontend against the KashiCurrent backend using REST APIs under /api. The app has three roles: homeowner, electrician, and admin. Authentication is JWT-based, with the token returned in the login response as data.token and also set in an HTTP-only cookie named token. For SPA requests, send Authorization: Bearer <token> unless the app relies on cookies. Homeowners and electricians are allowed to log in even if their email is not verified. Admin routes still require admin access. All API responses follow a JSON envelope with success, message, and optional data/details fields. Handle 401 for invalid credentials, 403 for blocked accounts or unauthorized role access, 404 for missing resources, and 422/400-style validation failures from express-validator middleware. Treat email verification as an optional account action, not a login blocker for homeowner or electrician flows.",
+  "backendOverview": {
+    "baseUrl": "http://localhost:5000/api",
+    "healthUrl": "http://localhost:5000/health",
+    "responseShape": {
+      "success": "boolean",
+      "message": "string",
+      "data": "object | array | null",
+      "details": "optional validation or error metadata"
+    },
+    "authentication": {
+      "loginEndpoint": "POST /auth/login",
+      "tokenLocation": "response.data.token",
+      "cookieName": "token",
+      "headerFormat": "Authorization: Bearer <token>",
+      "loginRule": "homeowner and electrician can log in without verified email; blocked accounts are rejected"
+    },
+    "roles": [
+      "HOMEOWNER",
+      "ELECTRICIAN",
+      "ADMIN"
+    ]
+  },
+  "frontendRules": [
+    "Store the bearer token client-side only if the app is intentionally using token auth; otherwise prefer cookie-based auth if the frontend and backend are configured for credentials.",
+    "Use role-aware routing after login by reading data.role from the login response.",
+    "Expect profile payloads to include isVerified and isBlocked flags so the UI can show account state.",
+    "Support forgot-password with OTP entry, because reset-password requires email + otp + newPassword.",
+    "Do not block homeowner or electrician login behind email verification UI.",
+    "Verification email links open GET /auth/verify-email?token=..., which can be handled on a simple success/failure frontend screen."
+  ],
+  "routeGroups": {
+    "auth": [
+      "POST /auth/homeowners/register",
+      "POST /auth/electricians/register",
+      "POST /auth/login",
+      "GET /auth/verify-email?token=...",
+      "POST /auth/forgot-password",
+      "POST /auth/reset-password",
+      "POST /auth/logout",
+      "GET /auth/me"
+    ],
+    "homeowner": [
+      "GET /users/profile",
+      "PUT /users/profile",
+      "GET /users/electricians/search",
+      "POST /users/complaints"
+    ],
+    "electrician": [
+      "GET /electricians/profile",
+      "PUT /electricians/profile",
+      "GET /electricians/reviews",
+      "POST /electricians/complaints"
+    ],
+    "appointments": [
+      "GET /appointments/my",
+      "GET /appointments/:id",
+      "POST /appointments",
+      "PATCH /appointments/:id/reschedule",
+      "PATCH /appointments/:id/status",
+      "PATCH /appointments/:id/cancel"
+    ],
+    "availability": [
+      "GET /availability/electrician/:electricianId",
+      "GET /availability/my-slots",
+      "POST /availability",
+      "PUT /availability/:id",
+      "DELETE /availability/:id"
+    ],
+    "reviews": [
+      "GET /reviews/electrician/:electricianId",
+      "POST /reviews"
+    ],
+    "notifications": [
+      "GET /notifications",
+      "PATCH /notifications/:id/read"
+    ],
+    "admin": [
+      "GET /admin/users",
+      "PATCH /admin/users/:id/block",
+      "GET /admin/electricians",
+      "PATCH /admin/electricians/:id/block",
+      "PATCH /admin/electricians/:id/verify",
+      "GET /admin/appointments",
+      "GET /admin/complaints",
+      "PATCH /admin/complaints/:id/status",
+      "GET /admin/analytics"
+    ]
+  },
+  "primaryEntities": {
+    "homeowner": [
+      "id",
+      "fullName",
+      "email",
+      "phoneNumber",
+      "address",
+      "latitude",
+      "longitude",
+      "isVerified",
+      "isBlocked"
+    ],
+    "electrician": [
+      "id",
+      "fullName",
+      "email",
+      "phoneNumber",
+      "experienceYears",
+      "serviceArea",
+      "latitude",
+      "longitude",
+      "skills",
+      "rating",
+      "isVerified",
+      "isBlocked",
+      "profileImage",
+      "bio"
+    ],
+    "appointment": [
+      "id",
+      "userId",
+      "electricianId",
+      "appointmentDate",
+      "appointmentTime",
+      "serviceType",
+      "issueDescription",
+      "appointmentAddress",
+      "status"
+    ]
+  },
+  "integrationChecklist": [
+    "Implement role-based login redirects for homeowner, electrician, and admin.",
+    "Build protected route guards around token/cookie presence plus role checks.",
+    "Provide profile edit screens for homeowner and electrician.",
+    "Expose electrician search with optional filters: latitude, longitude, radiusKm, skill, serviceArea.",
+    "Support homeowner appointment creation and rescheduling.",
+    "Support electrician availability management and appointment status updates.",
+    "Render notifications and allow mark-as-read actions.",
+    "Add admin dashboards for user management, electrician verification, complaint moderation, and analytics."
+  ]
+}

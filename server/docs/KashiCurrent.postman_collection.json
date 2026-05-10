@@ -1,0 +1,668 @@
+{
+  "info": {
+    "name": "KashiCurrent API",
+    "_postman_id": "5fc49c8b-7149-4c73-9409-75d45272ac18",
+    "description": "Comprehensive Postman collection for the KashiCurrent backend. Login requests store tokens automatically in collection variables. Fill verificationToken, resetOtp, appointmentId, availabilityId, complaintId, and notificationId as needed from real responses.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "serverUrl", "value": "http://localhost:5000" },
+    { "key": "apiBaseUrl", "value": "{{serverUrl}}/api" },
+    { "key": "newHomeownerEmail", "value": "priya@example.com" },
+    { "key": "newElectricianEmail", "value": "mohit@example.com" },
+    { "key": "homeownerEmail", "value": "ananya@example.com" },
+    { "key": "electricianEmail", "value": "ravi@example.com" },
+    { "key": "adminEmail", "value": "admin@kashicurrent.com" },
+    { "key": "homeownerPassword", "value": "Password@123" },
+    { "key": "electricianPassword", "value": "Password@123" },
+    { "key": "adminPassword", "value": "Password@123" },
+    { "key": "authToken", "value": "" },
+    { "key": "homeownerToken", "value": "" },
+    { "key": "electricianToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "homeownerId", "value": "" },
+    { "key": "electricianId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "availabilityId", "value": "" },
+    { "key": "complaintId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "verificationToken", "value": "" },
+    { "key": "resetOtp", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{serverUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Homeowner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.id) {",
+                  "  pm.collectionVariables.set('homeownerId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{apiBaseUrl}}/auth/homeowners/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Priya Mishra\",\n  \"email\": \"{{newHomeownerEmail}}\",\n  \"phoneNumber\": \"+919811223344\",\n  \"password\": \"{{homeownerPassword}}\",\n  \"address\": \"Assi Ghat, Varanasi\",\n  \"latitude\": 25.2861,\n  \"longitude\": 83.0032\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Electrician",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.id) {",
+                  "  pm.collectionVariables.set('electricianId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{apiBaseUrl}}/auth/electricians/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Mohit Yadav\",\n  \"email\": \"{{newElectricianEmail}}\",\n  \"phoneNumber\": \"+919855667788\",\n  \"password\": \"{{electricianPassword}}\",\n  \"experienceYears\": 6,\n  \"serviceArea\": \"Varanasi East\",\n  \"latitude\": 25.3142,\n  \"longitude\": 82.9869,\n  \"skills\": [\"Wiring\", \"Switchboard Repair\"],\n  \"profileImage\": \"https://example.com/mohit.jpg\",\n  \"bio\": \"Handles home electrical repairs and installations.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Homeowner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.token) {",
+                  "  pm.collectionVariables.set('homeownerToken', json.data.token);",
+                  "  pm.collectionVariables.set('authToken', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{apiBaseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{homeownerEmail}}\",\n  \"password\": \"{{homeownerPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Electrician",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.token) {",
+                  "  pm.collectionVariables.set('electricianToken', json.data.token);",
+                  "  pm.collectionVariables.set('authToken', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{apiBaseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{electricianEmail}}\",\n  \"password\": \"{{electricianPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.token) {",
+                  "  pm.collectionVariables.set('adminToken', json.data.token);",
+                  "  pm.collectionVariables.set('authToken', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{apiBaseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBaseUrl}}/auth/verify-email?token={{verificationToken}}"
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{apiBaseUrl}}/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{homeownerEmail}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{apiBaseUrl}}/auth/reset-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{homeownerEmail}}\",\n  \"otp\": \"{{resetOtp}}\",\n  \"newPassword\": \"{{homeownerPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Homeowner",
+      "item": [
+        {
+          "name": "Get Homeowner Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/users/profile"
+          }
+        },
+        {
+          "name": "Update Homeowner Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/users/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Ananya Sharma\",\n  \"address\": \"Lanka, Varanasi\",\n  \"latitude\": 25.2768,\n  \"longitude\": 82.9913\n}"
+            }
+          }
+        },
+        {
+          "name": "Search Electricians",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/users/electricians/search?latitude=25.2861&longitude=83.0032&radiusKm=20&skill=Wiring&serviceArea=Varanasi"
+          }
+        },
+        {
+          "name": "Create Homeowner Complaint",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/users/complaints",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"againstElectricianId\": \"{{electricianId}}\",\n  \"subject\": \"Service quality issue\",\n  \"description\": \"The electrician did not arrive at the scheduled time.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Electrician",
+      "item": [
+        {
+          "name": "Get Electrician Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{electricianToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/electricians/profile"
+          }
+        },
+        {
+          "name": "Update Electrician Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{electricianToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/electricians/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceArea\": \"Varanasi Central\",\n  \"experienceYears\": 7,\n  \"skills\": [\"Wiring\", \"Panel Upgrade\"],\n  \"bio\": \"Available for residential and small commercial jobs.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Reviews",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{electricianToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/electricians/reviews"
+          }
+        },
+        {
+          "name": "Create Electrician Complaint",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{electricianToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/electricians/complaints",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"againstUserId\": \"{{homeownerId}}\",\n  \"subject\": \"Access issue\",\n  \"description\": \"The customer address did not match the booking details.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Get My Appointments",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/appointments/my?status=PENDING"
+          }
+        },
+        {
+          "name": "Get Appointment By Id",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/appointments/{{appointmentId}}"
+          }
+        },
+        {
+          "name": "Create Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/appointments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"electricianId\": \"{{electricianId}}\",\n  \"appointmentDate\": \"2026-05-25\",\n  \"appointmentTime\": \"11:00\",\n  \"serviceType\": \"Wiring Repair\",\n  \"issueDescription\": \"Frequent sparking near the switchboard.\",\n  \"appointmentAddress\": \"Bhelupur, Varanasi\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reschedule Appointment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/appointments/{{appointmentId}}/reschedule",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentDate\": \"2026-05-26\",\n  \"appointmentTime\": \"12:00\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Appointment Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{electricianToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/appointments/{{appointmentId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Appointment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/appointments/{{appointmentId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Availability",
+      "item": [
+        {
+          "name": "Get Electrician Availability",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBaseUrl}}/availability/electrician/{{electricianId}}"
+          }
+        },
+        {
+          "name": "Get My Availability",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{electricianToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/availability/my-slots"
+          }
+        },
+        {
+          "name": "Create Availability",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{electricianToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/availability",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"daysOfWeek\": [\"MONDAY\", \"TUESDAY\", \"WEDNESDAY\", \"THURSDAY\", \"FRIDAY\"],\n  \"startTime\": \"09:00\",\n  \"endTime\": \"18:00\",\n  \"timezone\": \"Asia/Kolkata\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Availability",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{electricianToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/availability/{{availabilityId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dayOfWeek\": \"SATURDAY\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"16:00\",\n  \"isActive\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Availability",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{electricianToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/availability/{{availabilityId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Get Electrician Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{apiBaseUrl}}/reviews/electrician/{{electricianId}}"
+          }
+        },
+        {
+          "name": "Create Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentId\": \"{{appointmentId}}\",\n  \"rating\": 5,\n  \"comment\": \"Very professional and on time.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get My Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/notifications"
+          }
+        },
+        {
+          "name": "Mark Notification As Read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{homeownerToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/notifications/{{notificationId}}/read"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/admin/users"
+          }
+        },
+        {
+          "name": "Block User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/admin/users/{{homeownerId}}/block",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isBlocked\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Electricians",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/admin/electricians"
+          }
+        },
+        {
+          "name": "Block Electrician",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/admin/electricians/{{electricianId}}/block",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isBlocked\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Electrician",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/admin/electricians/{{electricianId}}/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Appointments",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/admin/appointments"
+          }
+        },
+        {
+          "name": "Get Complaints",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/admin/complaints"
+          }
+        },
+        {
+          "name": "Update Complaint Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/admin/complaints/{{complaintId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_REVIEW\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{apiBaseUrl}}/admin/analytics?from=2026-05-01&to=2026-05-31"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+const AVAILABILITY_DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+
+export {
+  AVAILABILITY_DAYS,
+};
+
+export default {
+  AVAILABILITY_DAYS,
+};
+

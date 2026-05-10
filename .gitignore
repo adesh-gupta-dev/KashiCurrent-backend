@@ -1,0 +1,17 @@
+# Env files
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+
+# Build / test outputs
+dist/
+build/
+coverage/
+
+# Prisma (common local artifacts)
+prisma/dev.db
+prisma/dev.db-journal
+
