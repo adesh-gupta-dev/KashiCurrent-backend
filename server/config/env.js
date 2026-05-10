@@ -1,8 +1,11 @@
 import path from "path";
 import dotenv from "dotenv";
 
+// In production hosts like Vercel, environment variables are injected by the platform.
+// We only load a local `.env` file when it exists (local dev / tests).
 dotenv.config({
   path: path.resolve(process.cwd(), ".env"),
+  override: false,
 });
 
 const requiredVariables = [
