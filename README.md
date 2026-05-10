@@ -118,6 +118,19 @@ Health check:
 GET /health
 ```
 
+## Deploying To Vercel
+
+This backend can run as a Vercel Serverless Function (see `backend/api/index.js` and `backend/vercel.json`).
+
+1. In the Vercel project settings, set the Root Directory to `backend/`.
+2. Add these Vercel environment variables (Production + Preview):
+   - `DATABASE_URL` (use your Vercel Postgres `*_PRISMA_DATABASE_URL` value)
+   - `JWT_SECRET`
+   - `EMAIL_VERIFICATION_SECRET`
+   - Recommended: `CLIENT_URL`, `CORS_ORIGIN`, `COOKIE_SECURE=true`
+
+During Vercel builds we run `prisma db push` automatically via the `vercel-build` script, so tables exist in a fresh database.
+
 ## Seed Accounts
 
 All seeded accounts use:

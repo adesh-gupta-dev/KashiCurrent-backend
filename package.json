@@ -8,6 +8,7 @@
     "dev": "nodemon server/index.js",
     "start": "node server/index.js",
     "postinstall": "prisma generate",
+    "vercel-build": "prisma generate && prisma db push",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate dev",
